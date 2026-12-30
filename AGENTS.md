@@ -10,16 +10,16 @@
 本專案配置有 GitHub 與 GitLab 雙遠端倉庫，任何程式碼更新必須保持雙端同步：
 
 - **GitLab (主倉庫 / Remote: gitlab):**
-  - URL: `http://andrew.lee@gitlab.mytekcentral.com:8081/andrew.lee/pi5-hailo-localnote.git`
-  - 授權身分: `andrew.lee`
+  - URL: `http://<id>@gitlab:8081/<account>/pi5-hailo-localnote.git`
+  - 授權身分: `<id>`
   - 推送指令: `git push gitlab main`
 - **GitHub (Remote: origin):**
-  - URL: `https://alntu2@github.com/leemailto2008/pi5-hailo-localnote.git`
-  - 授權身分: `alntu2` (Windows Credential Manager / PAT)
+  - URL: `https://<id>@github/<account>/pi5-hailo-localnote.git`
+  - 授權身分: `<id>` (Windows Credential Manager / PAT)
   - 推送指令: `git push origin main`
 - **歷史相容倉庫 (Legacy Remotes):**
-  - `origin-legacy`: `https://alntu2@github.com/leemailto2008/pi5-llm-localnote.git`
-  - `gitlab-legacy`: `http://andrew.lee@gitlab.mytekcentral.com:8081/andrew.lee/pi5-llm-localnote.git`
+  - `origin-legacy`: `https://<id>@github/<account>/pi5-llm-localnote.git`
+  - `gitlab-legacy`: `http://<id>@gitlab:8081/<account>/pi5-llm-localnote.git`
 - **一鍵雙推規範：**
   - 提交訊息遵循 Conventional Commits（`feat:`, `fix:`, `docs:`, `chore:`）。
   - 驗收完成後執行：`git push gitlab main && git push origin main`。
@@ -30,13 +30,13 @@
 
 - **硬體平台:** Raspberry Pi 5 (8GB RAM), Debian 13 (Trixie)
 - **網路 IP 位址:**
-  - 家用 Wi-Fi 模式 (STA): `192.168.50.228` (Web UI: `http://192.168.50.228:8000/`)
+  - 家用 Wi-Fi 模式 (STA): `raspi678.local` (Web UI: `http://raspi678.local:8000/`)
   - 獨立熱點模式 (AP Mode): `10.20.0.1` (SSID: `raspi543_AI`, Web UI: `http://10.20.0.1:8000/`)
 - **SSH 遠端連線 (Paramiko / OpenSSH):**
-  - 主機: `192.168.50.228` (或熱點時 `10.20.0.1`)
+  - 主機: `raspi678.local` (或熱點時 `10.20.0.1`)
   - 帳號: `pi`
-  - 私鑰路徑: `C:\Users\Andrew\.ssh\id_rsa_pi5`
-  - 連線命令: `ssh -i C:\Users\Andrew\.ssh\id_rsa_pi5 pi@192.168.50.228`
+  - 私鑰路徑: `C:\Users\<user>\.ssh\id_rsa_pi5`
+  - 連線命令: `ssh -i C:\Users\<user>\.ssh\id_rsa_pi5 pi@raspi678.local`
 - **遠端專案運行目錄:**
   - 主目錄: `/home/pi/code_dispatcher/`
   - 音訊快取 (RAM-Disk): `/dev/shm/audio_cache/`

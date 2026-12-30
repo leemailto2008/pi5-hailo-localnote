@@ -84,7 +84,7 @@
   "data": {
     "connected": true,
     "connected_name": "RichChipAN",
-    "connected_mac": "A0:D1:2A:42:12:34",
+    "connected_mac": "AA:BB:CC:DD:EE:01",
     "battery_level": 90,
     "signal_level_pct": 95,
     "rssi": -48,
