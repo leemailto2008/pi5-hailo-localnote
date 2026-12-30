@@ -58,7 +58,7 @@ python3 tools/e2e/run_suite.py --minutes 1 3                        # Pi 上，q
 python3 tools/e2e/run_suite.py --minutes 1 3 5 10 15 30             # Pi 上，full（約 2 小時）
 python3 tools/e2e/run_suite.py --minutes 45 60 90 120 180 240        # Pi 上，long（約 14 小時，含紀要）
 python3 tools/e2e/run_suite.py --minutes 5 --allow-bypass           # 只測錄音 + STT
-python tools/e2e/speaker_selftest.py --pi http://192.168.50.228 --wav meeting_1min.wav   # 接喇叭的電腦上，耳麥放喇叭前（聲學路徑）
+python tools/e2e/speaker_selftest.py --pi http://<box-ip> --wav meeting_1min.wav   # 接喇叭的電腦上，耳麥放喇叭前（聲學路徑）
 ```
 
 - 每次都用 `bypass_summary=false` 發送請求，只作用於該次錄音，**不改 UI 的全域設定**。

@@ -6,8 +6,8 @@ e2e.py 是數位注入 (null sink)；這支測的是真實路徑：空氣傳播 
 只用標準函式庫：Windows 用 winsound 播放，其他平台依序找 ffplay / afplay / aplay。
 
 usage:
-  python tools/e2e/speaker_selftest.py --pi http://192.168.50.228 --wav D:/ln_e2e_data/meeting_1min.wav
-  python tools/e2e/speaker_selftest.py --pi http://192.168.50.228 --wav meeting_3min.wav --out result_3min.json
+  python tools/e2e/speaker_selftest.py --pi http://raspi678.local --wav D:/ln_e2e_data/meeting_1min.wav
+  python tools/e2e/speaker_selftest.py --pi http://raspi678.local --wav meeting_3min.wav --out result_3min.json
 
 事前準備：
   - 耳麥先連上 Pi，放在喇叭前；喇叭音量調到正常說話大小 (錄音 RMS 約 -25 dBFS，不要削波)。
@@ -74,7 +74,7 @@ def wait_state(base: str, ok, timeout: float, poll: float = 0.25):
 
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--pi", default="http://192.168.50.228", help="Pi 的 app 網址")
+    ap.add_argument("--pi", default=f"http://{os.environ.get('PI5_HOST') or 'raspi678.local'}", help="Pi 的 app 網址 (預設用環境變數 PI5_HOST 的主機)")
     ap.add_argument("--wav", required=True, help="測試會議 WAV (meeting_{N}min.wav)")
     ap.add_argument("--fixture", default=None, help="預設依檔名找 fixtures/meeting_{N}min.json")
     ap.add_argument("--lead", type=float, default=1.5, help="錄音開始後再等幾秒才播放 (等 SCO 連線穩定)")

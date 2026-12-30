@@ -21,7 +21,7 @@
 graph TD
     Start["🍓 Pi 5 開機 / 網路探測"] --> Scan{"15 秒內是否搜尋到<br>家用/辦公室 Wi-Fi？"}
     
-    Scan -- "【在家】偵測到訊號" --> STA["🟢 客戶端模式 (Station Mode)<br>連線至家用 Wi-Fi (IP: 192.168.50.228)<br>具備網際網路存取能力"]
+    Scan -- "【在家】偵測到訊號" --> STA["🟢 客戶端模式 (Station Mode)<br>連線至家用 Wi-Fi (IP: #lt;box-ip#gt;)<br>具備網際網路存取能力"]
     
     Scan -- "【外出 / 飛航模式】無訊號" --> AP["🟣 獨立熱點模式 (AP Mode)<br>啟動廣播 SSID: Pi5-Arena-AI<br>固定閘道 IP: 10.42.0.1 (內建 DHCP 分配)"]
     
@@ -97,7 +97,7 @@ sudo nmcli connection modify "Pi5-Hotspot" wifi-sec.psk "raspberrypi5"
 Pi 5 硬體晶片 (BCM43455) 支援 `#{ managed } <= 1, #{ AP } <= 1`，可**單網卡同時實現連網與廣播熱點**：
 
 ### 6.1 雙網段配置範例
-- **對外網卡介面 (`wlan0`):** Station 模式，連線家中路由器，獲取 `192.168.50.228` (可對外聯網)。
+- **對外網卡介面 (`wlan0`):** Station 模式，連線家中路由器，獲取 `<box-ip>` (可對外聯網)。
 - **熱點虛擬介面 (`uap0`):** AP 模式，固定 IP 閘道 `10.20.0.1` (自帶 DHCP 配發 `10.20.0.100~200` 給手機)。
 
 ### 6.2 方案 A 實測限制警語 (Firmware Crash Risk)
@@ -124,14 +124,14 @@ Pi 5 硬體晶片 (BCM43455) 支援 `#{ managed } <= 1, #{ AP } <= 1`，可**單
 ```mermaid
 graph TD
     A[開機初始化] --> B{檢查家用 Wi-Fi 是否在線?}
-    B -- 是 (在家) --> C[保持連線 My_5G_Guest1]
+    B -- 是 (在家) --> C[保持連線 <wifi-ssid>]
     C --> D[每 15 秒 Ping 外部閘道]
     D -- 正常 --> C
     D -- 連續 3 次失敗 (斷網/外出) --> E[切換至 Pi5-Hotspot (10.20.0.1)]
     B -- 否 (戶外/飛航模式) --> E
     E --> F[廣播熱點 raspi543_AI]
     F --> G{背景掃描家用 Wi-Fi 是否出現?}
-    G -- 發現可用訊號 --> H[切換回 My_5G_Guest1]
+    G -- 發現可用訊號 --> H[切換回 <wifi-ssid>]
     H --> C
     G -- 無可用訊號 --> F
 ```
@@ -139,15 +139,15 @@ graph TD
 ### 7.3 Web API 控制介面 (FastAPI - Port 80 預設)
 在 `code_dispatcher` 後端採用 `AmbientCapabilities=CAP_NET_BIND_SERVICE` 原生監聽 **Port 80**：
 - **獨立熱點連線網址：** `http://10.20.0.1` (免輸入 `:8000`)
-- **家用 Wi-Fi 連線網址：** `http://192.168.50.228` (免輸入 `:8000`)
+- **家用 Wi-Fi 連線網址：** `http://<box-ip>` (免輸入 `:8000`)
 - 提供以下管理端點：
 1. `GET /api/network/status`
    - 回傳格式：
      ```json
      {
        "mode": "sta", // 或 "ap"
-       "active_connection": "My_5G_Guest1",
-       "ip_address": "192.168.50.228",
+       "active_connection": "<wifi-ssid>",
+       "ip_address": "<box-ip>",
        "hotspot_ip": "10.20.0.1",
        "gateway_status": "online"
      }

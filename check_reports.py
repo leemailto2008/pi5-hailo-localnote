@@ -42,9 +42,8 @@ print("\n=== 5. BROADCAST TEST ===")
 import logging
 logging.basicConfig(level=logging.DEBUG)
 from telegram_agent.notifier import send_telegram_message_direct
-print("Testing direct send to 6226061516:")
-res = send_telegram_message_direct(6226061516, "測試訊息：Raspberry Pi 5 自檢回報")
-print("Direct send result:", res)
+for chat_id in ALLOWED_CHAT_IDS:      # 盒子上設定的 (環境變數 ALLOWED_CHAT_IDS)，不寫在程式裡
+    print("Direct send result:", send_telegram_message_direct(chat_id, "測試訊息：Raspberry Pi 5 自檢回報"))
 
 from telegram_agent.notifier import broadcast_daily_plan_overview
 print("Testing broadcast_daily_plan_overview:")

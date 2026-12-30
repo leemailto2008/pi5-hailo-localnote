@@ -13,7 +13,6 @@ import subprocess
 import argparse
 
 WATCHDOG_FLAG_FILE = "/tmp/hotspot_keepalive.flag"
-STA_PROFILE = "My_5G_Guest1"
 AP_PROFILE = "Pi5-Hotspot"
 
 def has_connected_stations() -> bool:
@@ -62,19 +61,18 @@ def get_sta_profiles() -> list:
                 name, ctype = parts[0], parts[1]
                 if "wireless" in ctype and "hotspot" not in name.lower() and "ap" not in name.lower():
                     profiles.append(name)
-    except Exception:
-        pass
-    
-    # Priority defaults
-    defaults = ["netplan-wlan0-My_5G_Guest1", "netplan-wlan0-My_2G_Guest1", "My_5G_Guest1"]
-    for d in defaults:
-        if d not in profiles:
-            profiles.append(d)
+    except Exception as e:
+        print(f"[Watchdog] cannot list Wi-Fi profiles: {e}")
     return profiles
 
 def revert_to_sta():
     """Safely revert Pi 5 back to home Wi-Fi station mode."""
     candidates = get_sta_profiles()
+    for _ in range(2):      # nmcli 一時沒回應就再問：沒有名稱就回不了家用 Wi-Fi
+        if candidates:
+            break
+        time.sleep(2)
+        candidates = get_sta_profiles()
     seen = set()
     unique_candidates = [x for x in candidates if not (x in seen or seen.add(x))]
 

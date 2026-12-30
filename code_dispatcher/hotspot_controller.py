@@ -10,14 +10,13 @@ import time
 import subprocess
 import threading
 
-STA_PROFILE = "netplan-wlan0-My_5G_Guest1"
 AP_PROFILE = "Pi5-Hotspot"
 WATCHDOG_SCRIPT = "/home/pi/code_dispatcher/hotspot_watchdog.py"
 
 NFT_GUARD_FILE = "/etc/nftables.hotspot_guard.nft"
 
 def find_sta_profile() -> str:
-    """Find the best matching STA Wi-Fi connection profile."""
+    """離開熱點時要連回去的 Wi-Fi 設定檔 (執行時問 nmcli)；沒有存過、問不到回空字串。"""
     try:
         res = subprocess.run(["nmcli", "-t", "-f", "NAME,TYPE", "connection", "show"], capture_output=True, text=True, timeout=5)
         for line in res.stdout.strip().splitlines():
@@ -30,7 +29,7 @@ def find_sta_profile() -> str:
                     return name
     except Exception:
         pass
-    return "netplan-wlan0-My_5G_Guest1"
+    return ""
 
 def enable_hotspot_guard():
     """Apply kernel-level nftables guard if file exists."""
@@ -70,8 +69,9 @@ def switch_to_ap(timeout_sec: int = 180):
         print("[HotspotController] Atomically bringing up AP connection...")
         res = subprocess.run(["sudo", "nmcli", "connection", "up", AP_PROFILE], capture_output=True, text=True, timeout=25)
         if res.returncode != 0:
-            print(f"[HotspotController] AP startup FAILED ({res.stderr.strip()}). Auto-reverting back to {target_sta}...")
-            subprocess.run(["sudo", "nmcli", "connection", "up", target_sta], capture_output=True, timeout=25)
+            print(f"[HotspotController] AP startup FAILED ({res.stderr.strip()}). Auto-reverting back to {target_sta or 'home Wi-Fi (by watchdog)'}...")
+            if target_sta:      # 問不到名稱就留給看門狗：時間到它會再問一次
+                subprocess.run(["sudo", "nmcli", "connection", "up", target_sta], capture_output=True, timeout=25)
         else:
             enable_hotspot_guard()
             print("[HotspotController] AP successfully online and broadcasting Hotspot!")
@@ -82,7 +82,7 @@ def switch_to_sta():
     """Immediately and cleanly revert back to home Wi-Fi."""
     def _worker():
         disable_hotspot_guard()
-        print(f"[HotspotController] Reverting back to {STA_PROFILE}...")
+        print("[HotspotController] Reverting back to home Wi-Fi...")
         subprocess.run(["sudo", "python3", WATCHDOG_SCRIPT, "--revert"], capture_output=True, timeout=30)
     threading.Thread(target=_worker, daemon=True).start()
 
